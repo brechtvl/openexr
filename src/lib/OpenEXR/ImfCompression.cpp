@@ -191,7 +191,7 @@ static const CompressionDesc IdToDesc[] = {
         false),
     CompressionDesc (
         "zstd",
-        "zstd lossless compression, 1 scan line at a time.",
+        "zstd lossless compression, in blocks of 16 scan lines.",
         exr_get_zstd_lines_per_chunk (), /* overridden by getCompressionNumScanlines; keep in sync with C API */
         false,
         true),

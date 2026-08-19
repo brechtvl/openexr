@@ -878,7 +878,7 @@ Supported compression schemes:
    * - ZSTD (lossless)
 
      - Lossless compression using the `zstd <https://github.com/facebook/zstd>`_
-       library, one scan line at a time. The compression level (1 through
+       library, in blocks of 16 scan lines. The compression level (1 through
        22; default 5) controls the space/time tradeoff.
 
 Luminance/Chroma Images

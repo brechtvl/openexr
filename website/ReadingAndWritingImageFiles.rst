@@ -1880,8 +1880,8 @@ Supported compression types are:
 |                      | partial buffer access, but slightly less       |
 |                      | efficient space-wise.                          |
 +----------------------+------------------------------------------------+
-| ZSTD_COMPRESSION     | zstd lossless compression, one scan line at a  |
-|                      | time.                                          |
+| ZSTD_COMPRESSION     | zstd lossless compression, in blocks of 16     |
+|                      | scan lines.                                    |
 +----------------------+------------------------------------------------+
 
 ``ZIP_COMPRESSION``, ``DWA`` compression, and ``ZSTD_COMPRESSION`` compress to a
