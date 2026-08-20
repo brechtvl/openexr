@@ -1547,7 +1547,8 @@ namespace ojph {
       float g_c = 1.0f;
       float delta_ref = base_delta;
       float power = 1.0f;
-      const float* weights = visual_weights::get_no_weights();
+      const float* weights = visual_weights::get_weights(
+        visual_weights::get_format(this->sampling), this->ctype);
 
       if (qfactor != QFACTOR_UNSET)
       {
