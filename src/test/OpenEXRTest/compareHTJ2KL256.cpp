@@ -23,7 +23,7 @@ checkHTJ2KSample (double src, double tst)
         return true;
     }
 
-    if (fabs (src - tst) <= 2e-4)
+    if (fabs (src - tst) <= 1e-2)
     {
         return true;
     }

@@ -131,29 +131,22 @@ size_t read_header (
     std::vector<CodestreamChannelInfo>& map);
 
 
+/* Knee of the transfer function, in scene-linear units. */
+#define TF_KNEE 3.0e-2
+
 inline double tf_to_linear(double x)
 {
-    double sign = x < 0 ? -1.0f : 1.0f;
-    double v = fabs(x);
-    if (v <= 1.0f)
-    {
-        return sign * pow(v, 2.2f);
-    }
-    return sign * exp(2.2f * (v - 1.0f));
+    double sign = x < 0 ? -1.0 : 1.0;
+    return sign * TF_KNEE * (exp(fabs(x)) - 1.0);
 }
 
 inline double tf_from_linear(double x)
 {
-    double sign = x < 0 ? -1.0f : 1.0f;
-    double v = fabs(x);
-    if (v <= 1.0f)
-    {
-        return sign * pow(v, 1.0f / 2.2f);
-    }
-    return sign * (log(v) / 2.2f + 1.0f);
+    double sign = x < 0 ? -1.0 : 1.0;
+    return sign * log(1.0 + fabs(x) / TF_KNEE);
 }
 
-static double INT16_HALF_FACTOR = 5424.23808866629; /* 32,767 / (log(65,504) / 2.2 + 1.0) */
+static double INT16_HALF_FACTOR = 2244.86477686963; /* 32,767 / log(1 + 65,504 / TF_KNEE) */
 
 inline half int16_to_half(int16_t f)
 {
@@ -166,7 +159,7 @@ static int16_t half_to_int16(half h)
     return (int16_t) roundf(tf_from_linear((double) h) * INT16_HALF_FACTOR);
 }
 
-static double INT32_FLOAT_FACTOR = 51961246.180338; /* 2,147,483,647 / (log(3.40×10^38) / 2.2 + 1.0) */
+static double INT32_FLOAT_FACTOR = 23284155.7901376; /* 2,147,483,647 / log(1 + 3.40×10^38 / TF_KNEE) */
 
 inline float int32_to_float(int32_t f)
 {
