@@ -7,6 +7,8 @@
 #define OPENEXR_PRIVATE_HT_COMMON_H
 
 #include <vector>
+#include <float.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <math.h>
 #include <string.h>
@@ -155,27 +157,41 @@ inline double tf_from_linear(double x)
 
 static double INT16_HALF_FACTOR = 5424.23808866629; /* 32,767 / (log(65,504) / 2.2 + 1.0) */
 
-inline half int16_to_half(int16_t f)
+inline half int16_to_half(int32_t f)
 {
+    /* OpenJPH can return -32768 (valid int16_t but outside our range),
+     * and even 32768 (not valid int16_t, but due to rounding errors). */
+    if (f > 32767) f = 32767;
+    if (f < -32767) f = -32767;
     return tf_to_linear(((double) f) / INT16_HALF_FACTOR);
 }
 
 static int16_t half_to_int16(half h)
 {
-    if (! h.isFinite()) return 0;
+    if (h.isNan()) return 0;
+    /* Can't encode inf, using min/max is closest then. DWA sets inf to 0,
+     * but arguably this is better and it is handled more robustly by OpenJPH
+     * than DWA encoding/decoding. */
+    if (h.isInfinity()) return h.isNegative() ? -32767 : 32767;
     return (int16_t) roundf(tf_from_linear((double) h) * INT16_HALF_FACTOR);
 }
 
-static double INT32_FLOAT_FACTOR = 51961246.180338; /* 2,147,483,647 / (log(3.40×10^38) / 2.2 + 1.0) */
+static double INT32_FLOAT_FACTOR = 51961246.180338; /* 2,147,483,647 / (log(FLT_MAX) / 2.2 + 1.0) */
 
 inline float int32_to_float(int32_t f)
 {
-    return tf_to_linear(((double) f) / INT32_FLOAT_FACTOR);
+    double v = tf_to_linear (((double) f) / INT32_FLOAT_FACTOR);
+    /* Clamp to handle float precision errors in tf_to_linear math functions. */
+    if (v > (double) FLT_MAX) return FLT_MAX;
+    if (v < -(double) FLT_MAX) return -FLT_MAX;
+    return (float) v;
 }
 
 static int32_t float_to_int32(float h)
 {
-    if (! isfinite(h)) return 0;
+    if (isnan (h)) return 0;
+    /* Can't encode inf, using min/max is closest then. */
+    if (isinf (h)) return h < 0 ? -INT32_MAX : INT32_MAX;
     return (int32_t) roundf(tf_from_linear((double) h) * INT32_FLOAT_FACTOR);
 }
 
